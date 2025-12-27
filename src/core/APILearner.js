@@ -1,14 +1,36 @@
-// src/core/APILearner.js 
+// src/core/APILearner.js
+
+/**
+ * @module APILearner
+ * @description AI-powered API learning and configuration generator
+ *
+ * This module provides:
+ * 1. Automatic API identification from names/URLs
+ * 2. AI-generated endpoint configurations using DeepSeek
+ * 3. Fallback to pattern-based configuration for known APIs
+ * 4. Support for multiple authentication types (Bearer, Basic, API Key)
+ *
+ * @example
+ * const learner = new APILearner();
+ * const result = await learner.learnAPI({ name: 'stripe', apiKey: 'sk_...' });
+ */
+
 import '../env.js';
 
-import axios from 'axios';
+import { httpClient, createHttpClient } from './httpClient.js';
+
 
 
 export class APILearner {
+
+  /**
+   * Creates a new APILearner instance
+   * @constructor
+   */
   constructor() {
     this.apiKey = process.env.DEEPSEEK_API_KEY;
     this.baseUrl = process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com/v1';
-    
+
     if (!this.apiKey) {
       console.log('⚠️ APILearner: Running without AI (pattern-based learning only)');
       this.useAI = false;
@@ -16,135 +38,153 @@ export class APILearner {
       console.log('✅ APILearner: AI-powered learning ready');
       this.useAI = true;
     }
-    
+
     this.learnedAPIs = new Map();
+
+    // Create HTTP client with shorter timeout for AI calls
+    this.aiClient = createHttpClient(10000); // 10 second timeout for AI
   } 
 
-  async callDeepSeek(messages, systemPrompt = null) { 
+  /**
+   * Calls DeepSeek AI API with message prompts
+   * @param {Object|Object[]} messages - Message(s) to send to the AI
+   * @param {string|null} systemPrompt - Optional system prompt
+   * @returns {Promise<Object>} Parsed JSON response from DeepSeek
+   * @throws {Error} If API call fails
+   * @private
+   */
+  async callDeepSeek(messages, systemPrompt = null) {
 
-    try { 
+    try {
 
-      const allMessages = []; 
+      const allMessages = [];
 
-       
 
-      if (systemPrompt) { 
 
-        allMessages.push({ role: 'system', content: systemPrompt }); 
+      if (systemPrompt) {
 
-      } 
+        allMessages.push({ role: 'system', content: systemPrompt });
 
-       
+      }
 
-      allMessages.push(...(Array.isArray(messages) ? messages : [messages])); 
 
-       
 
-      const response = await axios.post( 
+      allMessages.push(...(Array.isArray(messages) ? messages : [messages]));
 
-        `${this.baseUrl}/chat/completions`, 
 
-        { 
 
-          model: 'deepseek-chat', 
+      const response = await this.aiClient.post(
 
-          messages: allMessages, 
+        `${this.baseUrl}/chat/completions`,
 
-          temperature: 0.1, 
+        {
 
-          max_tokens: 1000, 
+          model: 'deepseek-chat',
 
-          response_format: { type: 'json_object' } 
+          messages: allMessages,
 
-        }, 
+          temperature: 0.1,
 
-        { 
+          max_tokens: 1000,
 
-          headers: { 
+          response_format: { type: 'json_object' }
 
-            'Authorization': `Bearer ${this.apiKey}`, 
+        },
 
-            'Content-Type': 'application/json' 
+        {
 
-          } 
+          headers: {
 
-        } 
+            'Authorization': `Bearer ${this.apiKey}`,
 
-      ); 
+            'Content-Type': 'application/json'
+
+          }
+
+        }
+
+      );
+
+
+
+      return JSON.parse(response.data.choices[0].message.content);
+
+    } catch (error) {
+
+      console.error('DeepSeek error:', error.message);
+
+      throw error;
+
+    }
+
+  } 
 
  
 
-      return JSON.parse(response.data.choices[0].message.content); 
+  /**
+   * Learns a new API from its name/URL and generates configuration
+   * @param {Object} input - API input with name/url and optional apiKey
+   * @param {string} input.name - API name (e.g., 'stripe', 'twilio')
+   * @param {string} [input.url] - Optional API base URL
+   * @param {string} [input.apiKey] - Optional API key for authentication
+   * @returns {Promise<Object>} Learning result with success status and configuration
+   * @example
+   * const result = await learner.learnAPI({ name: 'stripe', apiKey: 'sk_test_...' });
+   */
+  async learnAPI(input) {
 
-    } catch (error) { 
+    console.log(`🧠 Learning new API with DeepSeek: ${input.name || input.url}`);
 
-      console.error('DeepSeek error:', error.message); 
 
-      throw error; 
 
-    } 
+    try {
 
-  } 
+      // Step 1: Identify the API (from known database or AI)
+      const apiInfo = await this.identifyAPI(input);
 
- 
+      console.log(`📚 Identified: ${apiInfo.name}`);
 
-  async learnAPI(input) { 
 
-    console.log(`🧠 Learning new API with DeepSeek: ${input.name || input.url}`); 
 
-     
+      // Step 2: Generate configuration using AI
+      const config = await this.generateSmartConfiguration(apiInfo, input.apiKey);
 
-    try { 
+      console.log(`⚙️ Generated configuration for ${apiInfo.name}`);
 
-      // Step 1: Identify the API 
 
-      const apiInfo = await this.identifyAPI(input); 
 
-      console.log(`📚 Identified: ${apiInfo.name}`); 
+      // Step 3: Store in registry
+      this.storeConfiguration(apiInfo.name, config);
 
-       
 
-      // Step 2: Generate configuration using AI 
 
-      const config = await this.generateSmartConfiguration(apiInfo, input.apiKey); 
+      return {
 
-      console.log(`⚙️ Generated configuration for ${apiInfo.name}`); 
+        success: true,
 
-       
+        message: `Successfully learned ${apiInfo.name} API!`,
 
-      // Step 3: Store in registry 
+        endpoints: Object.keys(config.endpoints),
 
-      this.storeConfiguration(apiInfo.name, config); 
+        example: `Try: "charge $50 using ${apiInfo.name}" or "get data from ${apiInfo.name}"`
 
-       
+      };
 
-      return { 
 
-        success: true, 
 
-        message: `Successfully learned ${apiInfo.name} API!`, 
+    } catch (error) {
 
-        endpoints: Object.keys(config.endpoints), 
+      console.error('Learning failed:', error);
 
-        example: `Try: "charge $50 using ${apiInfo.name}" or "get data from ${apiInfo.name}"` 
+      return {
 
-      }; 
+        success: false,
 
-       
+        error: error.message
 
-    } catch (error) { 
+      };
 
-      console.error('Learning failed:', error); 
-
-      return { 
-
-        success: false, 
-
-        error: error.message 
-
-      }; 
-
-    } 
+    }
 
   } 
 

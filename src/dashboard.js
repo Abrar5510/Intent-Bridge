@@ -75,7 +75,7 @@ app.get("/api/history", (req, res) => {
   res.json({ history: executionHistory });
 });
 
-// Demo
+// Demo - executes all demos in parallel for better performance
 app.post("/api/demo", async (req, res) => {
   const demos = [
     "get weather in New York",
@@ -84,11 +84,13 @@ app.post("/api/demo", async (req, res) => {
     "create GitHub repository called awesome-intent-bridge",
   ];
 
-  const results = [];
-  for (const demo of demos) {
-    const result = await intentBridge.execute(demo);
-    results.push({ intent: demo, result });
-  }
+  // Execute all demos in parallel using Promise.all for better performance
+  const results = await Promise.all(
+    demos.map(async (demo) => ({
+      intent: demo,
+      result: await intentBridge.execute(demo)
+    }))
+  );
 
   // Format demo results with success message and data for nicer UI
   const formattedDemos = results.map(({ intent, result }) => {
