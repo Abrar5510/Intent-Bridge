@@ -74,6 +74,12 @@ export class APIExecutor {
 
     const endpoint = apiConfig.selectedEndpoint;
 
+    // Translate intent parameter names (location) to the API's names (q)
+    const mapping = endpoint.paramMapping || {};
+    const mapped = Object.fromEntries(
+      Object.entries(parameters || {}).map(([k, v]) => [mapping[k] || k, v])
+    );
+
     let url = `${apiConfig.baseUrl}${endpoint.path}`; 
 
      
@@ -104,11 +110,11 @@ export class APIExecutor {
 
     if (endpoint.method === 'GET') { 
 
-      request.params = { ...endpoint.defaultParams, ...parameters }; 
+      request.params = { ...endpoint.defaultParams, ...mapped }; 
 
     } else { 
 
-      request.data = { ...endpoint.defaultParams, ...parameters }; 
+      request.data = { ...endpoint.defaultParams, ...mapped }; 
 
     } 
 

@@ -944,6 +944,9 @@
 
  
 
+        // History and results contain user input: escape before innerHTML
+        const esc = (v) => String(v).replace(/[&<>\"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+
         // Load available APIs 
 
         async function loadAPIs() { 
@@ -960,7 +963,7 @@
 
                 apiList.innerHTML = data.apis.map(api => ` 
 
-                    <div class="api-card">${api}</div> 
+                    <div class="api-card">${esc(api)}</div> 
 
                 `).join(''); 
 
@@ -1032,9 +1035,9 @@
 
                     historyList.innerHTML = items.map(item => ` 
 
-                        <div class="history-item" onclick="setIntent('${item.intent.replace(/'/g, "\\'")}')"> 
+                        <div class="history-item" data-intent="${esc(item.intent)}" onclick="setIntent(this.dataset.intent)"> 
 
-                            <div class="history-intent">${item.intent}</div> 
+                            <div class="history-intent">${esc(item.intent)}</div> 
 
                             <div class="history-time">${new Date(item.timestamp).toLocaleTimeString()}</div> 
 
@@ -1146,7 +1149,7 @@
 
                 if (result.success) { 
 
-                    resultMessage.innerHTML = result.message +  
+                    resultMessage.innerHTML = esc(result.message) +  
 
                         (result.mock ? '<span class="badge badge-mock">DEMO MODE</span>' :  
 

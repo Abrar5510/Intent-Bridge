@@ -15,7 +15,6 @@ export class IntentParser {
       this.useAI = false;
     } else {
       console.log('✅ DeepSeek API configured');
-      console.log('   Key:', this.apiKey.substring(0, 15) + '...');
       console.log('   URL:', this.baseUrl);
       this.useAI = true;
     }

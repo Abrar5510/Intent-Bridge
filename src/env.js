@@ -15,10 +15,10 @@ const paths = [
 
 let loaded = false;
 for (const envPath of paths) {
-  console.log(`Trying to load .env from: ${envPath}`);
+  console.error(`Trying to load .env from: ${envPath}`);
   const result = dotenv.config({ path: envPath });
   if (!result.error) {
-    console.log(`✅ Successfully loaded .env from: ${envPath}`);
+    console.error(`✅ Successfully loaded .env from: ${envPath}`);
     loaded = true;
     break;
   }
@@ -26,7 +26,7 @@ for (const envPath of paths) {
 
 if (!loaded) {
   console.error('❌ Could not load .env file from any location');
-  console.log('Current directory:', process.cwd());
+  console.error('Current directory:', process.cwd());
 }
 
 // Verify critical environment variables
@@ -34,7 +34,7 @@ const required = ['DEEPSEEK_API_KEY'];
 const missing = required.filter(key => !process.env[key]);
 
 if (missing.length > 0) {
-  console.warn(`⚠️ Missing environment variables: ${missing.join(', ')}`);
+  console.error(`⚠️ Missing environment variables: ${missing.join(', ')}`);
 }
 
 // Export for verification
@@ -45,8 +45,7 @@ export const env = {
   path: loaded ? paths.find(p => dotenv.config({ path: p }).parsed) : null
 };
 
-console.log('Environment status:', {
+console.error('Environment status:', {
   loaded: env.loaded,
-  hasDeepSeek: !!env.DEEPSEEK_API_KEY,
-  keyPreview: env.DEEPSEEK_API_KEY ? env.DEEPSEEK_API_KEY.substring(0, 20) + '...' : 'NOT SET'
+  hasDeepSeek: !!env.DEEPSEEK_API_KEY
 });

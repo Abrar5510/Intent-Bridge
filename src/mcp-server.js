@@ -16,6 +16,9 @@ import { IntentBridge } from './core/IntentBridge.js';
 
  
 
+// stdout carries the MCP JSON-RPC stream; keep all logging on stderr
+console.log = console.error;
+
 // Load environment variables 
 
 dotenv.config(); 
@@ -212,7 +215,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 
       case 'execute_intent': {
 
-        if (!args || !args.intent) {
+        if (typeof args?.intent !== 'string' || !args.intent) {
 
           throw new Error('Missing required parameter: intent');
 

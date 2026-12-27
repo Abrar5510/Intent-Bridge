@@ -30,7 +30,7 @@ const executionHistory = [];
 app.post("/api/execute", async (req, res) => {
   const { intent } = req.body;
 
-  if (!intent) {
+  if (typeof intent !== "string" || !intent) {
     return res.status(400).json({ error: "Intent is required" });
   }
 
@@ -38,7 +38,8 @@ app.post("/api/execute", async (req, res) => {
   const result = await intentBridge.execute(intent);
 
   executionHistory.unshift({
-    intent,
+    // /api/history is unauthenticated: never echo keys back
+    intent: intent.replace(/(key[:\s]+)\S+/gi, "$1[redacted]"),
     result,
     timestamp: new Date().toISOString(),
   });
@@ -57,7 +58,7 @@ app.get("/api/apis", (req, res) => {
 app.post("/api/register", (req, res) => {
   const { id, name, baseUrl, key } = req.body;
 
-  if (!id || !name || !baseUrl) {
+  if (![id, name, baseUrl].every((v) => typeof v === "string" && v)) {
     return res.status(400).json({ error: "id, name, and baseUrl are required" });
   }
 

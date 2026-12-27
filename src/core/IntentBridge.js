@@ -119,8 +119,7 @@ export class IntentBridge {
       console.error('❌ Error:', error.message);
       return {
         success: false,
-        error: error.message,
-        stack: error.stack
+        error: error.message
       };
     }
   }
@@ -204,6 +203,10 @@ export class IntentBridge {
       default:
         return '✅ Operation completed successfully';
     }
+  }
+
+  register(id, { name, baseUrl, key }) {
+    this.registry.register(id, { name, baseUrl, key, endpoints: {} });
   }
 
   listAPIs() {

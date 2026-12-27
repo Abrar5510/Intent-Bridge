@@ -80,7 +80,7 @@ export class APIRegistry {
 
     // Build a lookup key like GET_weather or SEARCH_news
     const endpointKey = `${action}_${resource}`;
-    const endpoint = config.endpoints[endpointKey];
+    const endpoint = config.endpoints?.[endpointKey];
     if (!endpoint) return null;
 
     // Attach endpoint to config for executor

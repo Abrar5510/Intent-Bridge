@@ -14,9 +14,7 @@ console.log('Checking API Keys...\n');
 
 if (process.env.DEEPSEEK_API_KEY) { 
 
-  console.log('✅ DeepSeek API Key found:',  
-
-    process.env.DEEPSEEK_API_KEY.substring(0, 10) + '...'); 
+  console.log('✅ DeepSeek API Key found'); 
 
 } else { 
 
