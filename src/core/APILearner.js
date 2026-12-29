@@ -122,7 +122,7 @@ export class APILearner {
 
         success: true, 
 
-        message: `Successfully learned ${apiInfo.name} API!`, 
+        message: `Added ${apiInfo.name}. Its endpoints are generated and untested, so calls may fail.`, 
 
         endpoints: Object.keys(config.endpoints), 
 

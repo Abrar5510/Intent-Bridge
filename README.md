@@ -3,6 +3,8 @@
 A prototype that turns a plain-English request ("get weather in Paris") into a REST API call, exposed as an
 MCP server and as a small web dashboard. Built for the Descope MCP Hackathon 2025.
 
+![The dashboard answering "get weather in New York" with a sample reply](docs/site.jpg)
+
 **Status: hackathon prototype.** What the code does today:
 
 - Two APIs are registered: OpenWeatherMap and NewsAPI. Other requests (Slack, Twitter, GitHub, ...) return "API not found".
@@ -35,6 +37,6 @@ MCP tools: `execute_intent`, `list_apis`, `get_stats`.
 | Path | Contents |
 |---|---|
 | `src/mcp-server.js` | MCP server |
-| `src/dashboard.js`, `public/index.html` | Web dashboard and HTTP API |
+| `src/dashboard.js`, `public/` | Web dashboard and HTTP API |
 | `src/core/` | Parser, API registry, executor, learning cache |
 | `smithery.yaml`, `Dockerfile` | Deployment config (not tested) |

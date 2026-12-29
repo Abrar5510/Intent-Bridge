@@ -1,6 +1,14 @@
 import '../env.js';
 import axios from 'axios';
 
+// "weather like in New York today?" -> "New York". Keeps the capitals and every word.
+function topicAfter(intent, keyword, prepositions) {
+  const text = intent.replace(/(?:\s+(?:right now|now|today|please))?[\s?.!]*$/i, '');
+  const match = text.match(new RegExp(`${keyword}\\b.*?\\b(?:${prepositions})\\s+(.+)`, 'i'))
+    || text.match(new RegExp(`${keyword}\\s+(.+)`, 'i'));
+  return match ? match[1].trim() : null;
+}
+
 export class IntentParser {
   constructor() {
     // Now use process.env directly (already loaded by env.js)
@@ -130,13 +138,13 @@ export class IntentParser {
     
     // Weather pattern
     if (lower.includes('weather')) {
-      const locationMatch = lower.match(/weather\s+(?:in|for|at)?\s*(.+?)(?:\s|$)/);
+      const location = topicAfter(intent, 'weather', 'in|for|at');
       return {
         action: 'GET',
         service: 'weather',
-        resource: 'forecast',
+        resource: 'weather',
         parameters: {
-          location: locationMatch ? locationMatch[1].trim() : 'London'
+          location: location || 'London'
         }
       };
     }
@@ -175,13 +183,13 @@ export class IntentParser {
     
     // News pattern
     if (lower.includes('news')) {
-      const topicMatch = lower.match(/news\s+(?:about|on|for)?\s*(.+?)(?:\s|$)/);
+      const topic = topicAfter(intent, 'news', 'about|on|for|in');
       return {
         action: 'GET',
         service: 'news',
         resource: 'headlines',
         parameters: {
-          topic: topicMatch ? topicMatch[1] : 'technology'
+          topic: topic || 'technology'
         }
       };
     }

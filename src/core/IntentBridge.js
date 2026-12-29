@@ -189,19 +189,21 @@ export class IntentBridge {
   generateReadableMessage(normalized) {
     switch (normalized.type) {
       case 'social_post':
-        return `✅ Posted to ${normalized.platform}: "${normalized.content}"`;
+        return `Posted to ${normalized.platform}: "${normalized.content}"`;
 
       case 'message':
-        return `✅ Sent message to ${normalized.platform}: "${normalized.content}"`;
+        return `Sent message to ${normalized.platform}: "${normalized.content}"`;
 
       case 'weather':
-        return `🌤️ Weather in ${normalized.location}: ${normalized.summary}`;
+        return `Weather in ${normalized.location}: ${normalized.summary}`;
 
+      case 'news':
+        return normalized.summary;
       case 'repository':
-        return `✅ Created GitHub repository: ${normalized.name} - ${normalized.url}`;
+        return `Created GitHub repository: ${normalized.name} - ${normalized.url}`;
 
       default:
-        return '✅ Operation completed successfully';
+        return 'Operation completed successfully';
     }
   }
 
